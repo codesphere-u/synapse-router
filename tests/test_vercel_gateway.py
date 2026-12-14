@@ -80,6 +80,13 @@ def test_get_mcp_not_allowed():
     assert client.get("/mcp").status_code == 405
 
 
+def test_get_mcp_event_stream_not_offered():
+    # A GET stream that closes at once makes MCP clients reconnect in a loop.
+    r = client.get("/mcp", headers={"Accept": "text/event-stream"})
+    assert r.status_code == 405
+    assert "text/event-stream" not in r.headers.get("content-type", "")
+
+
 def test_blocked_tools_hidden_and_refused():
     names = {t["name"] for t in rpc("tools/list").json()["result"]["tools"]}
     assert names, "hosted gateway must still expose tools"
